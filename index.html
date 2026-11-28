@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Helix Trainer — From VS Code &amp; Zed to Post-Modern Modal Editing</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">hx</div>
+        <span class="brand-title">Helix Trainer</span>
+        <span class="brand-badge">VS Code &amp; Zed Edition</span>
+      </div>
+
+      <nav class="topbar-nav">
+        <button class="tab-btn active" data-tab="lessons">🎯 Guided Challenges (35)</button>
+        <button class="tab-btn" data-tab="playground">🧪 Free Playground</button>
+        <button class="tab-btn" data-tab="rosetta">🗺️ VS Code / Zed → Helix Map</button>
+      </nav>
+
+      <div class="progress-pill">
+        <span id="progress-text">0 / 35 Solved</span>
+        <div class="progress-bar-mini">
+          <div class="progress-bar-fill" id="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Left Curriculum Sidebar -->
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <!-- Main Content -->
+    <main class="workspace">
+      <!-- Guided Lessons + Playground View -->
+      <div id="training-area" style="display: flex; flex-direction: column; gap: 14px; flex: 1;">
+        <!-- Lesson / Playground Brief -->
+        <section class="lesson-card">
+          <div class="lesson-top-row">
+            <div class="lesson-heading">
+              <h1 id="lesson-title">Loading…</h1>
+              <p id="lesson-subtitle"></p>
+            </div>
+            <div class="new-keys-row" id="new-keys"></div>
+          </div>
+
+          <div class="bridge-callout" id="bridge-callout"></div>
+
+          <div class="goal-row">
+            <div class="goal-text" id="goal-text"></div>
+            <div class="lesson-actions" id="lesson-actions"></div>
+          </div>
+
+          <div class="hint-panel" id="hint-panel"></div>
+        </section>
+
+        <!-- Victory Banner -->
+        <section class="victory-banner" id="victory-banner">
+          <div class="victory-left">
+            <div class="victory-stars" id="victory-stars">★★★</div>
+            <div>
+              <div class="victory-title" id="victory-title">Challenge Solved!</div>
+              <div class="victory-sub" id="victory-sub"></div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn" id="btn-retry-golf">↺ Retry for Par</button>
+            <button class="btn btn-success" id="btn-next-lesson">Next Challenge →</button>
+          </div>
+        </section>
+
+        <!-- Simulated Helix Window + Target Diff -->
+        <section class="panes-grid" id="panes-grid">
+          <div class="helix-window mode-normal" id="helix-window" tabindex="0">
+            <div class="pane-topbar">
+              <span class="focus-indicator">
+                <span class="focus-dot"></span>
+                LIVE HELIX BUFFER (click here to focus keyboard)
+              </span>
+              <span>Option/Alt chords supported natively on macOS</span>
+            </div>
+
+            <div class="buffer-area" id="helix-buffer"></div>
+
+            <!-- Authentic Helix Bottom-Right Which-Key Popup -->
+            <div class="whichkey-popup" id="whichkey-popup"></div>
+
+            <!-- Authentic Helix Statusline -->
+            <div class="helix-statusline">
+              <div class="status-left">
+                <span class="mode-pill normal" id="status-mode">NOR</span>
+                <span class="status-file">
+                  <span id="status-filename">lesson.ts</span><span class="status-dirty" id="status-dirty"></span>
+                </span>
+              </div>
+              <div class="status-right">
+                <span class="status-pending" id="status-pending"></span>
+                <span class="status-sels" id="status-sels">1 sel</span>
+                <span id="status-pos">1:1</span>
+              </div>
+            </div>
+
+            <!-- Command / Regex Prompt Bar -->
+            <div class="helix-cmdline" id="helix-cmdline"></div>
+          </div>
+
+          <!-- Expected Target Buffer -->
+          <div class="target-pane" id="target-pane">
+            <div class="pane-topbar">
+              <span style="font-weight: 600; color: var(--fg-secondary);">TARGET OUTPUT (line-by-line live check)</span>
+              <span style="color: var(--accent-green);">✓ = line matches</span>
+            </div>
+            <div class="buffer-area" id="target-buffer"></div>
+          </div>
+        </section>
+
+        <!-- Keystroke Stream + Registers + Par Score HUD -->
+        <section class="hud-bar">
+          <div class="keystroke-stream" id="keystroke-stream"></div>
+          <div class="golf-stats">
+            <div class="reg-pill" id="reg-yank" title="Default Yank Register (&quot;)"><span>"Yank:</span><code>—</code></div>
+            <div class="reg-pill" id="reg-search" title="Active Search Register (/)"><span>/Search:</span><code>—</code></div>
+            <div class="stat-box"><span>Keys:</span><strong id="stat-keys">0</strong></div>
+            <div class="stat-box"><span>Par:</span><strong id="stat-par">0</strong></div>
+            <div class="stat-box"><span>Best:</span><strong id="stat-best">—</strong></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Rosetta Stone Tab -->
+      <div class="rosetta-view" id="rosetta-view">
+        <section class="lesson-card">
+          <div class="lesson-heading">
+            <h1>VS Code &amp; Zed → Helix Rosetta Stone</h1>
+            <p>Translate the shortcuts already in your fingers directly into Helix’s Selection → Action model.</p>
+          </div>
+          <div class="rosetta-search-bar">
+            <input
+              type="text"
+              id="rosetta-search"
+              class="rosetta-input"
+              placeholder="Filter shortcuts (e.g. Cmd+D, comment, rename, file picker, surround, line)..."
+            />
+          </div>
+        </section>
+
+        <table class="rosetta-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>VS Code / Zed</th>
+              <th>Helix Keys</th>
+              <th>How It Works in Helix</th>
+            </tr>
+          </thead>
+          <tbody id="rosetta-tbody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="lessons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
